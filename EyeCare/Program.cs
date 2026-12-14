@@ -5,6 +5,7 @@ using EyeCareAPI.Exceptions;
 using EyeCareAPI.Extensions;
 using EyeCareAPI.HealthChecks;
 using EyeCareAPI.Middleware;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -60,6 +61,16 @@ namespace EyeCareAPI
 
             builder.Services.AddControllers().AddJsonOptions(options =>
                 options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
+            // Fallback policy: every endpoint requires an authenticated user unless it
+            // opts out with [AllowAnonymous] (login/register, payment webhooks, health).
+            // This closes the endpoints that carry no authorization attribute at all.
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+            });
 
             // ÅÖÇÝÉ ÅÚÏÇÏÇÊ Swagger ãÚ ÏÚã ÇáÜ Authentication
             builder.Services.AddEndpointsApiExplorer();
@@ -198,12 +209,12 @@ namespace EyeCareAPI
             app.MapHealthChecks("/health/live", new HealthCheckOptions
             {
                 Predicate = _ => false
-            });
+            }).AllowAnonymous();
 
             app.MapHealthChecks("/health/ready", new HealthCheckOptions
             {
                 Predicate = check => check.Tags.Contains("ready")
-            });
+            }).AllowAnonymous();
 
             app.Run();
         }
