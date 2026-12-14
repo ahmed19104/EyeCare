@@ -28,6 +28,7 @@ public class IdentityController : ControllerBase
     }
 
     [HttpPost("register")]
+    [AllowAnonymous]
     public async Task<IActionResult> Register(
         [FromBody] RegisterUserRequest request,
         CancellationToken cancellationToken)
@@ -51,6 +52,7 @@ public class IdentityController : ControllerBase
     }
     
     [HttpPost("login")]
+    [AllowAnonymous]
     [EnableRateLimiting("login-limit")]
     public async Task<IActionResult> Login(
     [FromBody] LoginUserRequest request,

@@ -13,6 +13,7 @@ namespace EyeCareAPI.Controllers;
 
 [ApiController]
 [Route("api/patients")]
+[Authorize]
 public class PatientsController : ControllerBase
 {
     private readonly ISender _sender;
@@ -23,6 +24,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = Permissions.Patients.Create)]
     public async Task<IActionResult> Create(
         [FromBody] CreatePatientRequest request,
         CancellationToken cancellationToken)
@@ -49,6 +51,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpGet("{patientId:guid}")]
+    [Authorize(Policy = Permissions.Patients.Read)]
     public async Task<IActionResult> GetById(
     Guid patientId,
     CancellationToken cancellationToken)
@@ -64,7 +67,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpGet]
-    //[Authorize(Policy = Permissions.Billing.Read)]
+    [Authorize(Policy = Permissions.Patients.Read)]
     public async Task<IActionResult> Search(
     [FromQuery] string? search,
     [FromQuery] int page = 1,
@@ -84,6 +87,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpPut("{patientId:guid}")]
+    [Authorize(Policy = Permissions.Patients.Update)]
     public async Task<IActionResult> Update(
     Guid patientId,
     [FromBody] UpdatePatientRequest request,
@@ -104,6 +108,8 @@ public class PatientsController : ControllerBase
     }
 
     [HttpDelete("{patientId:guid}")]
+    // No Permissions.Patients.Delete exists yet, so deactivation reuses Patients.Update.
+    [Authorize(Policy = Permissions.Patients.Update)]
     public async Task<IActionResult> Deactivate(
     Guid patientId,
     CancellationToken cancellationToken)

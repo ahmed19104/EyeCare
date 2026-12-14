@@ -34,10 +34,12 @@ public sealed class GetPatientByIdQueryHandler
         CancellationToken cancellationToken)
     {
 
-        //await _resourceAuthorizationService.EnsureCanAccessPatientAsync(
-        //    request.PatientId,
-
-        //    cancellationToken);
+        // 1. Resource-level authorization. It has to run before the cache lookup:
+        //    the cache key is patient:{id} with no user in it, so a cache hit would
+        //    otherwise return another branch's patient without any check at all.
+        await _resourceAuthorizationService.EnsureCanAccessPatientAsync(
+            request.PatientId,
+            cancellationToken);
         // 2. Cache key
         var cacheKey = CacheKeys.Patient(request.PatientId);
 
